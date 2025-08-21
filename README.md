@@ -33,11 +33,8 @@
 
 **NetraRakshak** is a state-of-the-art, ultra-lightweight deepfake detection system designed for real-time video analysis. Built with Flask and PyTorch, it employs a sophisticated multi-model ensemble approach to identify manipulated media with high accuracy while maintaining minimal computational overhead.
 
-### 🎪 Live Demo
-Access the web interface at: **http://127.0.0.1:5001** (Default port: 5002)
-
 ### 🔗 Repository
-🌐 **GitHub**: https://github.com/ariktheone/deepfake-detector
+🌐 **GitHub**: https://github.com/SrijanRoy12/NetraRakshak-Model/blob/main/README.md
 
 ### 🏆 Key Achievements
 - **✅ FULLY OPERATIONAL** - All three detectors working correctly
