@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Results - NetraRakshak</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* UNIFIED STYLES */
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #0f172a;
+            --light-color: #f8fafc;
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            /* Updated Risk Level Colors - Fixed Thresholds */
+            --safe-color: #10b981;       /* 0-29%: Safe/Authentic */
+            --suspicious-color: #f59e0b; /* 30-59%: Suspicious */
+            --risky-color: #f97316;      /* 60-79%: High Risk */
+            --dangerous-color: #ef4444;  /* 80-100%: Dangerous/Fake */
+            
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 20px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
+            min-height: 100vh;
+            color: var(--gray-900);
+            line-height: 1.6;
+        }
+
+        /* UNIFIED HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-200);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .header.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--gray-900);
+            font-weight: 700;
+            font-size: 24px;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .logo img {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--gray-600);
+            font-weight: 500;
+            font-size: 15px;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-color);
+            background: var(--gray-100);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--gray-600);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .mobile-menu-btn:hover {
+            background: var(--gray-100);
+            color: var(--primary-color);
+        }
+
+        /* PAGE SPECIFIC STYLES - Results Content */
+        .main-content {
+            margin-top: 80px;
+            padding: 40px 24px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Results Header */
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 32px;
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .results-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .results-subtitle {
+            color: var(--gray-600);
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .detection-method {
+            display: inline-block;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        /* Video Analysis Section */
+        .video-analysis {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .video-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition-slow);
+            position: relative;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .video-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .video-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .video-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .video-status.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .video-status.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .video-status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: var(--gray-900);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--white);
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .video-info {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .info-icon {
+            color: var(--primary-color);
+        }
+
+        /* Risk Assessment Sidebar */
+        .risk-assessment {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .risk-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .risk-score {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .risk-circle {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .risk-percentage {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .risk-label {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .risk-description {
+            color: var(--gray-600);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Fixed Risk Level Classes with Correct Thresholds */
+        .risk-safe {
+            color: var(--safe-color) !important;
+        }
+
+        .risk-suspicious {
+            color: var(--suspicious-color) !important;
+        }
+
+        .risk-risky {
+            color: var(--risky-color) !important;
+        }
+
+        .risk-dangerous {
+            color: var(--dangerous-color) !important;
+        }
+
+        /* Legacy support - map to new classes */
+        .risk-minimal,
+        .risk-low {
+            color: var(--safe-color) !important;
+        }
+
+        .risk-moderate {
+            color: var(--suspicious-color) !important;
+        }
+
+        .risk-high {
+            color: var(--dangerous-color) !important;
+        }
+
+        /* Detection Summary */
+        .detection-summary {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detector-results {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detector-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--gray-300);
+        }
+
+        .detector-item.success {
+            border-left-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .detector-item.error {
+            border-left-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .detector-name {
+            font-weight: 600;
+            color: var(--gray-900);
+            text-transform: capitalize;
+            flex: 1;
+        }
+
+        .detector-score {
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            margin-right: 8px;
+        }
+
+        .detector-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Statistics Card */
+        .statistics-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--gray-50);
+            border-radius: var(--border-radius);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Video Gallery */
+        .video-gallery {
+            margin-top: 40px;
+        }
+
+        .gallery-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .gallery-item {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition-slow);
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .gallery-detector-name {
+            font-weight: 600;
+            color: var(--gray-900);
+            text-transform: capitalize;
+        }
+
+        .gallery-score {
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+        }
+
+        .gallery-video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: var(--border-radius);
+            background: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .gallery-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+            padding: 32px;
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+            transform: translateY(-2px);
+        }
+
+        /* Progress Bars with Fixed Thresholds */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 1s ease;
+            border-radius: 4px;
+        }
+
+        .progress-safe {
+            background: linear-gradient(90deg, var(--safe-color), #059669);
+        }
+
+        .progress-suspicious {
+            background: linear-gradient(90deg, var(--suspicious-color), #d97706);
+        }
+
+        .progress-risky {
+            background: linear-gradient(90deg, var(--risky-color), #ea580c);
+        }
+
+        .progress-dangerous {
+            background: linear-gradient(90deg, var(--dangerous-color), #dc2626);
+        }
+
+        /* Legacy progress classes - map to new thresholds */
+        .progress-minimal,
+        .progress-low {
+            background: linear-gradient(90deg, var(--safe-color), #059669);
+        }
+
+        .progress-moderate {
+            background: linear-gradient(90deg, var(--suspicious-color), #d97706);
+        }
+
+        .progress-high {
+            background: linear-gradient(90deg, var(--dangerous-color), #dc2626);
+        }
+
+        /* Risk Level Indicator */
+        .risk-level-indicator {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0;
+            font-size: 11px;
+            font-weight: 600;
+            gap: 4px;
+        }
+
+        .risk-level-indicator span {
+            padding: 4px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .risk-level-indicator .safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--safe-color);
+        }
+
+        .risk-level-indicator .suspicious {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--suspicious-color);
+        }
+
+        .risk-level-indicator .risky {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--risky-color);
+        }
+
+        .risk-level-indicator .dangerous {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--dangerous-color);
+        }
+
+        /* Aggregation Methodology Styles */
+        .aggregation-methodology {
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--gray-50);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .aggregation-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .aggregation-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .aggregation-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .aggregation-label {
+            font-size: 11px;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .aggregation-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .consensus-high { color: var(--success-color) !important; }
+        .consensus-medium { color: var(--warning-color) !important; }
+        .consensus-single { color: var(--suspicious-color) !important; }
+        .consensus-failed { color: var(--danger-color) !important; }
+
+        .detector-weights {
+            margin-bottom: 16px;
+        }
+
+        .weights-subtitle {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weight-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: var(--white);
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+
+        .weight-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .weight-item.missing {
+            opacity: 0.6;
+            background: var(--gray-100);
+        }
+
+        .weight-detector {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .weight-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .weight-score {
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gray-900);
+        }
+
+        .weight-contribution {
+            font-size: 10px;
+            color: var(--gray-600);
+            text-align: right;
+        }
+
+        .contribution-value {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .aggregation-note {
+            font-size: 11px;
+            color: var(--gray-600);
+            padding: 12px;
+            background: rgba(37, 99, 235, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(37, 99, 235, 0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .aggregation-note i {
+            color: var(--primary-color);
+            margin-top: 2px;
+        }
+
+        /* UNIFIED FOOTER */
+        .footer {
+            background: var(--gray-900);
+            color: var(--white);
+            padding: 60px 0;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .footer-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-text {
+            color: var(--gray-400);
+            margin-bottom: 32px;
+            font-size: 18px;
+        }
+
+        .footer-social {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .footer-social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: var(--gray-800);
+            border-radius: 50%;
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 20px;
+        }
+
+        .footer-social-link:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .copyright {
+            border-top: 1px solid var(--gray-800);
+            padding-top: 32px;
+            color: var(--gray-500);
+            font-size: 16px;
+        }
+
+        /* UNIFIED RESPONSIVE DESIGN */
+        @media (max-width: 1024px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .risk-assessment {
+                order: -1;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                flex-direction: column;
+                padding: 16px;
+                border-top: 1px solid var(--gray-200);
+                box-shadow: var(--shadow-lg);
+                border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+            }
+
+            .nav-menu.show {
+                display: flex;
+                animation: fadeIn 0.3s ease;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-container {
+                padding: 0 16px;
+                height: 64px;
+            }
+
+            .main-content {
+                margin-top: 64px;
+                padding: 24px 16px;
+            }
+
+            .results-header {
+                padding: 24px;
+            }
+
+            .results-title {
+                font-size: 24px;
+            }
+
+            .video-card {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                padding: 24px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .risk-level-indicator {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .risk-level-indicator span {
+                font-size: 10px;
+                padding: 3px 5px;
+            }
+
+            .aggregation-summary {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .aggregation-methodology {
+                padding: 16px;
+                margin-top: 16px;
+            }
+
+            .weight-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding: 12px;
+            }
+
+            .weight-details {
+                align-items: flex-start;
+                width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        /* Circular Progress with Dynamic Color - Fixed */
+        .circular-progress {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--progress-color) 0deg,
+                var(--progress-color) calc(var(--percentage) * 3.6deg),
+                var(--gray-200) calc(var(--percentage) * 3.6deg),
+                var(--gray-200) 360deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: var(--transition-slow);
+        }
+
+        .circular-progress::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--white);
+        }
+
+        .progress-text {
+            position: relative;
+            z-index: 1;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gray-900);
+            color: var(--white);
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        /* Primary Video Highlight - Fixed */
+        .primary-video {
+            border: 2px solid var(--primary-color) !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+        }
+
+        .primary-badge {
+            position: absolute !important;
+            top: -10px !important;
+            right: -10px !important;
+            background: var(--primary-color) !important;
+            color: var(--white) !important;
+            padding: 4px 12px !important;
+            border-radius: 20px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            z-index: 10 !important;
+        }
+
+        /* Alert Messages */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: var(--border-radius);
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .alert-dismiss {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .alert-dismiss:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- UNIFIED HEADER -->
+    <header class="header" id="header">
+        <nav class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <img src="{{ url_for('static', filename='LOGOS/SurakshaNetra-nen.png') }}" alt="NetraRakshak Logo">
+                <span>NetraRakshak</span>
+            </a>
+            
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li><a href="{{ url_for('about') }}" class="nav-link">About</a></li>
+                <li><a href="#results" class="nav-link active">Results</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="results">
+        <div class="container">
+            <!-- Results Header -->
+            <div class="results-header animate-in">
+                <h1 class="results-title">🎯 Ultra-Lightweight Detection Results</h1>
+                <p class="results-subtitle">Analysis completed for: <strong>{{ video_info.name }}</strong></p>
+                <span class="detection-method">{{ video_info.detection_method }}</span>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-dismiss" onclick="this.parentElement.remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Main Results Grid -->
+            <div class="results-grid">
+                <!-- Video Analysis Section -->
+                <div class="video-analysis">
+                    <!-- Primary Video - Unified Detector -->
+                    <div class="video-card animate-in primary-video">
+                        <div class="primary-badge">🎯 Primary Result</div>
+                        <div class="video-header">
+                            <h3 class="video-title">🔄 Unified Detector Analysis</h3>
+                            {% if video_info.processed_videos.unified.success %}
+                                <div class="video-status success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Processed</span>
+                                </div>
+                            {% else %}
+                                <div class="video-status warning">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Fallback Mode</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="video-container">
+                            {% if video_info.videos_exist.unified %}
+                                <video class="video-player" controls preload="metadata">
+                                    <source src="{{ video_info.processed_videos.unified.url }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="video-overlay">
+                                    🔄 Unified: {{ safe_percentage(video_info.processed_videos.unified.score) }}
+                                </div>
+                            {% else %}
+                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--white);">
+                                    <div style="text-align: center;">
+                                        <i class="fas fa-sync-alt" style="font-size: 48px; margin-bottom: 16px;"></i>
+                                        <div>Unified detector video processing</div>
+                                        <div style="font-size: 12px; margin-top: 8px; color: var(--gray-400);">
+                                            {% if not video_info.processed_videos.unified.success %}
+                                                Using safe fallback method
+                                            {% else %}
+                                                Loading processed video...
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="video-info">
+                            <div class="info-item">
+                                <i class="fas fa-sync-alt info-icon"></i>
+                                <span>Unified Detector</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-percentage info-icon"></i>
+                                <span>{{ safe_percentage(video_info.processed_videos.unified.score) }} Deepfake</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-hdd info-icon"></i>
+                                <span>{{ video_info.processed_videos.unified.file_size or 'Processing...' }}</span>
+                            </div>
+                            <div class="info-item tooltip" data-tooltip="Primary detection method with comprehensive analysis">
+                                <i class="fas fa-star info-icon"></i>
+                                <span>🥇 Primary Method</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Original Video -->
+                    <div class="video-card animate-in">
+                        <div class="video-header">
+                            <h3 class="video-title">📹 Original Video</h3>
+                            <div class="video-status success">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Original</span>
+                            </div>
+                        </div>
+                        
+                        <div class="video-container">
+                            {% if video_info.videos_exist.original %}
+                                <video class="video-player" controls preload="metadata">
+                                    <source src="{{ video_info.original_video_url }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="video-overlay">📹 Original</div>
+                            {% else %}
+                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--white);">
+                                    <div style="text-align: center;">
+                                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px;"></i>
+                                        <div>Video file not available</div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="video-info">
+                            <div class="info-item">
+                                <i class="fas fa-file-video info-icon"></i>
+                                <span>{{ video_info.name }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-hdd info-icon"></i>
+                                <span>{{ video_info.size }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock info-icon"></i>
+                                <span>{{ video_info.source }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-user info-icon"></i>
+                                <span>{{ video_info.user }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment Sidebar -->
+                <div class="risk-assessment">
+                    <!-- Risk Score Card -->
+                    <div class="risk-card animate-in">
+                        <h3 class="summary-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Risk Assessment
+                        </h3>
+                        
+                        <div class="risk-score">
+                            {% set percentage = video_info.deepfake_percentage %}
+                            {% if percentage < 30 %}
+                                {% set risk_class = "safe" %}
+                                {% set risk_label = "SAFE" %}
+                                {% set risk_desc = "Content appears authentic with minimal deepfake indicators" %}
+                                {% set progress_color = "#10b981" %}
+                                {% set risk_icon = "🛡️" %}
+                            {% elif percentage < 60 %}
+                                {% set risk_class = "suspicious" %}
+                                {% set risk_label = "SUSPICIOUS" %}
+                                {% set risk_desc = "Moderate deepfake indicators detected - review recommended" %}
+                                {% set progress_color = "#f59e0b" %}
+                                {% set risk_icon = "⚠️" %}
+                            {% elif percentage < 80 %}
+                                {% set risk_class = "risky" %}
+                                {% set risk_label = "HIGH RISK" %}
+                                {% set risk_desc = "Strong deepfake patterns detected - proceed with caution" %}
+                                {% set progress_color = "#f97316" %}
+                                {% set risk_icon = "🚨" %}
+                            {% else %}
+                                {% set risk_class = "dangerous" %}
+                                {% set risk_label = "DANGEROUS" %}
+                                {% set risk_desc = "Very high probability of deepfake content - likely fake" %}
+                                {% set progress_color = "#ef4444" %}
+                                {% set risk_icon = "❌" %}
+                            {% endif %}
+                            
+                            <div class="circular-progress" style="--percentage: {{ percentage }}; --progress-color: {{ progress_color }}">
+                                <div class="progress-text risk-{{ risk_class }}">
+                                    {{ "%.0f"|format(percentage) }}%
+                                </div>
+                            </div>
+                            
+                            <div class="risk-percentage risk-{{ risk_class }}">
+                                {{ risk_icon }} {{ safe_percentage(percentage) }}
+                            </div>
+                            
+                            <div class="risk-label risk-{{ risk_class }}">
+                                {{ risk_label }}
+                            </div>
+                            
+                            <div class="risk-description">
+                                {{ risk_desc }}
+                            </div>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-{{ risk_class }}" 
+                                 style="width: {{ percentage }}%"></div>
+                        </div>
+
+                        <!-- Risk Level Indicator -->
+                        <div class="risk-level-indicator">
+                            <span class="safe">0-29% Safe</span>
+                            <span class="suspicious">30-59% Suspicious</span>
+                            <span class="risky">60-79% Risky</span>
+                            <span class="dangerous">80-100% Dangerous</span>
+                        </div>
+
+                        <!-- Aggregation Methodology Section -->
+                        {% if video_info.analysis_summary.aggregation_details %}
+                        <div class="aggregation-methodology">
+                            <h4 class="aggregation-title">
+                                <i class="fas fa-calculator"></i>
+                                Score Calculation Methodology
+                            </h4>
+                            
+                            <div class="aggregation-summary">
+                                <div class="aggregation-info">
+                                    <span class="aggregation-label">Method:</span>
+                                    <span class="aggregation-value">Enhanced Weighted Aggregation</span>
+                                </div>
+                                <div class="aggregation-info">
+                                    <span class="aggregation-label">Active Detectors:</span>
+                                    <span class="aggregation-value">{{ video_info.analysis_summary.aggregation_details.successful_detectors }}/{{ video_info.analysis_summary.aggregation_details.total_detectors }}</span>
+                                </div>
+                                <div class="aggregation-info">
+                                    <span class="aggregation-label">Consensus Level:</span>
+                                    <span class="aggregation-value consensus-{{ video_info.analysis_summary.consensus_level }}">{{ video_info.analysis_summary.consensus_level.title() }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Detector Weights & Contributions -->
+                            <div class="detector-weights">
+                                <h5 class="weights-subtitle">Detector Weights & Contributions</h5>
+                                
+                                {% for detector_name, detector_info in video_info.analysis_summary.detector_results.items() %}
+                                    {% if detector_info.success and detector_info.score is not none %}
+                                    <div class="weight-item">
+                                        <div class="weight-detector">
+                                            {% if detector_name == 'safe' %}🛡️ Safe
+                                            {% elif detector_name == 'unified' %}🔄 Unified
+                                            {% elif detector_name == 'advanced_unified' %}🧠 Advanced
+                                            {% else %}{{ detector_name.title() }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="weight-details">
+                                            <div class="weight-score">{{ safe_percentage(detector_info.score) }}</div>
+                                            <div class="weight-contribution">
+                                                Weight: {{ "%.1f"|format(detector_info.weight_used * 100) }}%
+                                                <span class="contribution-value">
+                                                    ({{ "%.1f"|format(detector_info.contribution_to_final) }} pts)
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                <!-- Missing Detector Handling -->
+                                {% for detector_name, detector_info in video_info.analysis_summary.detector_results.items() %}
+                                    {% if not detector_info.success or detector_info.score is none %}
+                                    <div class="weight-item missing">
+                                        <div class="weight-detector">
+                                            {% if detector_name == 'safe' %}🛡️ Safe
+                                            {% elif detector_name == 'unified' %}🔄 Unified
+                                            {% elif detector_name == 'advanced_unified' %}🧠 Advanced
+                                            {% else %}{{ detector_name.title() }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="weight-details">
+                                            <div class="weight-score">--</div>
+                                            <div class="weight-contribution">
+                                                Weight: 0.0%
+                                                <span class="contribution-value">(Excluded)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="aggregation-note">
+                                <i class="fas fa-info-circle"></i>
+                                Final score calculated using adaptive weights based on detector performance, confidence, and execution speed.
+                                {% if video_info.analysis_summary.aggregation_details.successful_detectors < video_info.analysis_summary.aggregation_details.total_detectors %}
+                                Weights dynamically adjusted for {{ video_info.analysis_summary.aggregation_details.successful_detectors }} active detector(s).
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Detection Summary -->
+                    <div class="detection-summary animate-in">
+                        <h3 class="summary-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Detection Summary
+                        </h3>
+                        
+                        <div class="detector-results">
+                            <!-- Unified Detector (Primary) -->
+                            {% set unified_result = video_info.analysis_summary.detector_results.unified %}
+                            <div class="detector-item {% if unified_result.success %}success{% else %}error{% endif %}">
+                                <div class="detector-name">
+                                    🔄 Unified <span style="font-size: 10px; color: var(--primary-color);">●PRIMARY</span>
+                                </div>
+                                
+                                {% if unified_result.success and unified_result.score is not none %}
+                                    <div class="detector-score">{{ safe_percentage(unified_result.score) }}</div>
+                                    <div class="detector-status status-success">✓ Active</div>
+                                {% else %}
+                                    <div class="detector-score">{{ safe_percentage(video_info.deepfake_percentage) }}</div>
+                                    <div class="detector-status status-success">🛡️ Safe</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Safe Detector (Backup) -->
+                            {% set safe_result = video_info.analysis_summary.detector_results.safe %}
+                            <div class="detector-item {% if safe_result.success %}success{% else %}error{% endif %}">
+                                <div class="detector-name">🛡️ Safe</div>
+                                
+                                {% if safe_result.success and safe_result.score is not none %}
+                                    <div class="detector-score">{{ safe_percentage(safe_result.score) }}</div>
+                                    <div class="detector-status status-success">✓ Backup</div>
+                                {% else %}
+                                    <div class="detector-score">--</div>
+                                    <div class="detector-status status-error">Error</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Advanced Detector -->
+                            {% set advanced_result = video_info.analysis_summary.detector_results.advanced_unified %}
+                            <div class="detector-item {% if advanced_result.success %}success{% else %}error{% endif %}">
+                                <div class="detector-name">🧠 Advanced</div>
+                                
+                                {% if advanced_result.success and advanced_result.score is not none %}
+                                    <div class="detector-score">{{ safe_percentage(advanced_result.score) }}</div>
+                                    <div class="detector-status status-success">✓ Active</div>
+                                {% else %}
+                                    <div class="detector-score">--</div>
+                                    <div class="detector-status status-error">Error</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Card -->
+                    <div class="statistics-card animate-in">
+                        <h3 class="summary-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Processing Stats
+                        </h3>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">1/3</div>
+                                <div class="stat-label">Primary Active</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">{{ "%.0f"|format(video_info.summary_stats.success_rate) }}%</div>
+                                <div class="stat-label">Success Rate</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">{{ video_info.summary_stats.consensus_quality.title() }}</div>
+                                <div class="stat-label">Consensus</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value tooltip" data-tooltip="Unified detector as primary method">
+                                    🔄 Unified
+                                </div>
+                                <div class="stat-label">Primary Mode</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Gallery -->
+            <div class="video-gallery">
+                <h2 class="gallery-title">🎬 Detector Results Gallery</h2>
+                
+                <div class="gallery-grid">
+                    <!-- Unified Detector (Primary) -->
+                    <div class="gallery-item animate-in primary-video">
+                        <div class="primary-badge">🥇 Primary</div>
+                        <div class="gallery-header">
+                            <div class="gallery-detector-name">🔄 Unified Detector</div>
+                            <div class="gallery-score risk-{{ risk_class }}">
+                                {{ safe_percentage(video_info.processed_videos.unified.score) }}
+                            </div>
+                        </div>
+                        
+                        {% if video_info.videos_exist.unified %}
+                            <video class="gallery-video" controls preload="metadata">
+                                <source src="{{ video_info.processed_videos.unified.url }}" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <div class="gallery-video" style="display: flex; align-items: center; justify-content: center; color: var(--white);">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-sync-alt" style="font-size: 32px; margin-bottom: 8px;"></i>
+                                    <div style="font-size: 12px;">Primary Detection Method</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="gallery-info">
+                            <span>{{ video_info.processed_videos.unified.file_size or 'Processing...' }}</span>
+                            <span>{% if video_info.processed_videos.unified.success %}🎯 Primary{% else %}🛡️ Safe Fallback{% endif %}</span>
+                        </div>
+                    </div>
+
+                    <!-- Safe Detector (Backup) -->
+                    <div class="gallery-item animate-in">
+                        <div class="gallery-header">
+                            <div class="gallery-detector-name">🛡️ Safe Detector</div>
+                            <div class="gallery-score risk-{{ risk_class }}">
+                                {{ safe_percentage(video_info.processed_videos.safe.score) }}
+                            </div>
+                        </div>
+                        
+                        {% if video_info.videos_exist.safe %}
+                            <video class="gallery-video" controls preload="metadata">
+                                <source src="{{ video_info.processed_videos.safe.url }}" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <div class="gallery-video" style="display: flex; align-items: center; justify-content: center; color: var(--white);">
+                                <i class="fas fa-shield-alt" style="font-size: 32px;"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="gallery-info">
+                            <span>{{ video_info.processed_videos.safe.file_size or 'N/A' }}</span>
+                            <span>{% if video_info.processed_videos.safe.success %}✓ Backup Active{% else %}⚠️ Error{% endif %}</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Detector -->
+                    <div class="gallery-item animate-in">
+                        <div class="gallery-header">
+                            <div class="gallery-detector-name">🧠 Advanced Detector</div>
+                            <div class="gallery-score {{ 'success' if video_info.processed_videos.advanced_unified.success else 'error' }}">
+                                {% if video_info.processed_videos.advanced_unified.success %}
+                                    {{ safe_percentage(video_info.processed_videos.advanced_unified.score) }}%
+                                {% else %}
+                                    Error
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if video_info.processed_videos.advanced_unified.success %}
+                        <div class="gallery-video">
+                            <video controls muted>
+                                <source src="{{ video_info.processed_videos.advanced_unified.url }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        {% else %}
+                        <div class="gallery-video" style="display: flex; align-items: center; justify-content: center; color: var(--gray-400); background: var(--gray-100);">
+                            <div style="text-align: center;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 32px; margin-bottom: 8px;"></i>
+                                <div style="font-size: 12px;">Processing Error</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="gallery-info">
+                            <span>{{ video_info.processed_videos.advanced_unified.file_size or 'N/A' }}</span>
+                            <span>{% if video_info.processed_videos.advanced_unified.success %}✓ Advanced Analysis{% else %}⚠️ Error{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('index') }}" class="action-btn btn-primary">
+                    <i class="fas fa-upload"></i>
+                    <span>🆕 Analyze New Video</span>
+                </a>
+                <button class="action-btn btn-secondary" onclick="window.print()">
+                    <i class="fas fa-download"></i>
+                    <span>📄 Save Report</span>
+                </button>
+                <a href="{{ url_for('about') }}" class="action-btn btn-secondary">
+                    <i class="fas fa-info-circle"></i>
+                    <span>ℹ️ Learn More</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- UNIFIED FOOTER -->
+    <footer class="footer" id="contact">
+        <div class="footer-content">
+            <h3 class="footer-title">NetraRakshak</h3>
+            <p class="footer-text">Protecting digital authenticity through advanced AI technology</p>
+            <p class="footer-text"><strong>Created by Srijan Roy</strong></p>
+
+            <div class="footer-social">
+                <a href="mailto:roysrijan53@gmail.com" class="social-link" title="Email">
+                    <i class="fas fa-envelope"></i>
+                </a>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2024 NetraRakshak by Srijan Roy. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // UNIFIED HEADER FUNCTIONALITY
+            const header = document.getElementById('header');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const navMenu = document.getElementById('navMenu');
+
+            // Header scroll effect
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            // Mobile menu toggle
+            mobileMenuBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('show');
+                const icon = mobileMenuBtn.querySelector('i');
+                icon.classList.toggle('fa-bars');
+                icon.classList.toggle('fa-times');
+            });
+
+            // Animate elements on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animate-in elements
+            document.querySelectorAll('.animate-in').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+
+            // Animate progress bars
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+
+            // Animate circular progress with dynamic color - Fixed
+            const circularProgress = document.querySelector('.circular-progress');
+            if (circularProgress) {
+                const percentage = getComputedStyle(circularProgress).getPropertyValue('--percentage');
+                
+                // Start from 0 and animate
+                circularProgress.style.setProperty('--percentage', '0');
+                setTimeout(() => {
+                    circularProgress.style.setProperty('--percentage', percentage);
+                }, 800);
+            }
+
+            // Video error handling
+            const videos = document.querySelectorAll('video');
+            videos.forEach(video => {
+                video.addEventListener('error', function() {
+                    console.warn('Video failed to load:', this.src);
+                    const container = this.parentElement;
+                    container.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--white); background: var(--gray-700);">
+                            <div style="text-align: center;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px;"></i>
+                                <div>Video could not be loaded</div>
+                                <div style="font-size: 12px; margin-top: 8px; color: var(--gray-400);">File may have been cleaned up</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                video.addEventListener('loadstart', function() {
+                    console.log('Video loading started:', this.src);
+                });
+
+                video.addEventListener('canplay', function() {
+                    console.log('Video ready to play:', this.src);
+                });
+            });
+
+            // Fixed Risk assessment logic
+            const percentage = {{ video_info.deepfake_percentage }};
+            let riskLevel, riskDescription, riskIcon;
+            
+            if (percentage < 30) {
+                riskLevel = 'SAFE';
+                riskDescription = 'Content appears authentic with minimal deepfake indicators';
+                riskIcon = '🛡️';
+            } else if (percentage < 60) {
+                riskLevel = 'SUSPICIOUS';
+                riskDescription = 'Moderate deepfake indicators detected - review recommended';
+                riskIcon = '⚠️';
+            } else if (percentage < 80) {
+                riskLevel = 'HIGH RISK';
+                riskDescription = 'Strong deepfake patterns detected - proceed with caution';
+                riskIcon = '🚨';
+            } else {
+                riskLevel = 'DANGEROUS';
+                riskDescription = 'Very high probability of deepfake content - likely fake';
+                riskIcon = '❌';
+            }
+
+            // Results data logging - Fixed and comprehensive
+            console.log('🎯 NetraRakshak Ultra-Lightweight Detection Results');
+            console.log('═══════════════════════════════════════════════════');
+            console.log('📊 Final Detection Score:', percentage + '%');
+            console.log('🚨 Risk Assessment:', riskIcon + ' ' + riskLevel);
+            console.log('📝 Risk Description:', riskDescription);
+            console.log('───────────────────────────────────────────────────');
+            console.log('🔄 Unified Detector (PRIMARY):', '{{ video_info.processed_videos.unified.success and "✅ Active" or "🛡️ Safe Fallback" }}');
+            console.log('🛡️ Safe Detector (BACKUP):', '{{ video_info.processed_videos.safe.success and "✅ Active" or "❌ Error" }}');
+            console.log('🧠 Advanced Detector:', '{% if video_info.processed_videos.advanced_unified.success %}✅ {{ safe_percentage(video_info.processed_videos.advanced_unified.score) }}%{% else %}❌ Error{% endif %}');
+            console.log('───────────────────────────────────────────────────');
+            console.log('⚡ Processing Mode: Ultra-Lightweight with Unified Primary');
+            console.log('📏 Risk Thresholds:');
+            console.log('   🛡️ 0-29%: Safe/Authentic');
+            console.log('   ⚠️ 30-59%: Suspicious');
+            console.log('   🚨 60-79%: High Risk'); 
+            console.log('   ❌ 80-100%: Dangerous/Fake');
+            console.log('🧹 File Cleanup: Automatic (previous files deleted)');
+            console.log('═══════════════════════════════════════════════════');
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Print functionality enhancement
+            window.addEventListener('beforeprint', function() {
+                // Hide videos during printing to save space
+                document.querySelectorAll('video').forEach(video => {
+                    video.style.display = 'none';
+                });
+            });
+
+            window.addEventListener('afterprint', function() {
+                // Show videos after printing
+                document.querySelectorAll('video').forEach(video => {
+                    video.style.display = 'block';
+                });
+            });
+
+            console.log('✅ NetraRakshak Ultra-Lightweight Results Page Initialized');
+            console.log('🥇 PRIMARY: Unified Detector | 🛡️ BACKUP: Safe Detector | ⚡ MODE: Ultra-Lightweight');
+        });
+    </script>
+</body>
+</html>
