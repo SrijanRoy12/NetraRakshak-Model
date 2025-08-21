@@ -468,7 +468,7 @@ We welcome suggestions for:
 ## 👨‍💻 Creator
 
 **Srijan Roy**
-- 🌐 GitHub: [@ariktheone](https://github.com/SrijanRoy12)
+- 🌐 GitHub: [@SrijanRoy12](https://github.com/SrijanRoy12)
 - 📧 Contact: [Email](mailto:roysrijan53@example.com)
 - 💼 LinkedIn: [Profile](https://www.linkedin.com/in/srijan-roy-iemians/)
 - 🔗 Portfolio: https://srijanroy12.github.io/Srijan_portfolio/ 
